@@ -1,0 +1,12 @@
+# Entorno virtual y caché de Python
+venv/
+__pycache__/
+*.py[cod]
+
+# Datos generados por la app (se recrean con los pasos 1 y 2)
+datos/
+
+# Archivos locales / temporales
+enunciado.txt
+*.zip
+.tmp/

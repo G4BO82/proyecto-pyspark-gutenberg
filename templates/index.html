@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Biblioteca Gutenberg con PySpark</title>
+<style>
+  :root { --papel:#eef2f1; --tarjeta:#fbfcfc; --tinta:#1b2a29; --suave:#5b6c6a; --linea:#cdd8d6; --acento:#1f5c5a; --acento-claro:#d7e8e6; --error:#a13232; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--papel); color:var(--tinta); font:16px/1.55 system-ui, sans-serif; }
+  main { max-width:760px; margin:0 auto; padding:40px 20px 64px; }
+  h1 { font:600 2.1rem/1.15 "Iowan Old Style", Palatino, Georgia, serif; margin:0 0 6px; }
+  .sub { color:var(--suave); margin:0 0 32px; max-width:56ch; }
+  section { background:var(--tarjeta); border:1px solid var(--linea); border-radius:10px; padding:22px 24px; margin-bottom:18px; }
+  h2 { font:600 1.2rem/1.3 "Iowan Old Style", Palatino, Georgia, serif; margin:0 0 4px; }
+  .desc { color:var(--suave); margin:0 0 14px; font-size:.95rem; }
+  .fila { display:flex; flex-wrap:wrap; gap:10px; align-items:flex-end; }
+  label { display:flex; flex-direction:column; gap:4px; font-size:.85rem; color:var(--suave); }
+  input, select { font:inherit; color:var(--tinta); padding:8px 10px; border:1px solid var(--linea); border-radius:6px; background:#fff; }
+  input[type=number] { width:100px; } select { min-width:260px; max-width:100%; }
+  button { font:inherit; font-weight:600; padding:9px 18px; border:0; border-radius:6px; background:var(--acento); color:#fff; cursor:pointer; }
+  button:disabled { opacity:.55; cursor:wait; }
+  :focus-visible { outline:3px solid #6fb5b0; outline-offset:2px; }
+  .estado { margin-top:12px; font-size:.92rem; min-height:1.3em; }
+  .estado.error { color:var(--error); }
+  ol.resultado { list-style:none; margin:14px 0 0; padding:0; }
+  ol.resultado li { display:grid; grid-template-columns:minmax(90px,170px) 1fr auto; gap:12px; align-items:center; padding:6px 0; border-top:1px solid var(--linea); }
+  ol.resultado li.libro { grid-template-columns:1fr auto; }
+  .barra { height:8px; background:var(--acento-claro); border-radius:4px; overflow:hidden; }
+  .barra i { display:block; height:100%; background:var(--acento); }
+  .num { color:var(--suave); font-variant-numeric:tabular-nums; font-size:.9rem; }
+  .spinner { display:inline-block; width:12px; height:12px; border:2px solid var(--linea); border-top-color:var(--acento); border-radius:50%; margin-right:6px; vertical-align:-1px; animation:g 1s linear infinite; }
+  @keyframes g { to { transform:rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .spinner { animation:none; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Biblioteca Gutenberg</h1>
+  <p class="sub">Descarga los libros más populares del Proyecto Gutenberg, mide qué tan parecidos son entre sí con PySpark y explora sus palabras clave y recomendaciones.</p>
+
+  <section>
+    <h2>1. Descargar libros</h2>
+    <p class="desc">Se descargan en formato txt desde el top 100 de ayer. Una nueva descarga reemplaza la anterior.</p>
+    <div class="fila">
+      <label>Cantidad (1 a 100)<input id="n-desc" type="number" min="1" max="100" value="10"></label>
+      <button id="b-desc">Descargar libros</button>
+    </div>
+    <div class="estado" id="e-desc"></div>
+  </section>
+
+  <section>
+    <h2>2. Calcular similitudes</h2>
+    <p class="desc">Calcula los pesos de las palabras y la matriz de similitudes con PySpark. Puede tardar un par de minutos.</p>
+    <button id="b-calc">Calcular matriz de similitudes</button>
+    <div class="estado" id="e-calc"></div>
+  </section>
+
+  <section>
+    <h2>3. Describir un libro</h2>
+    <p class="desc">Muestra las palabras más representativas del libro elegido.</p>
+    <div class="fila">
+      <label>Libro<select id="l-pal"></select></label>
+      <label>Palabras<input id="n-pal" type="number" min="1" value="10"></label>
+      <button id="b-pal">Mostrar palabras</button>
+    </div>
+    <div class="estado" id="e-pal"></div>
+    <ol class="resultado" id="r-pal"></ol>
+  </section>
+
+  <section>
+    <h2>4. Recomendar libros</h2>
+    <p class="desc">Elige un libro que te guste y te sugerimos los más parecidos.</p>
+    <div class="fila">
+      <label>Me gusta<select id="l-rec"></select></label>
+      <label>Recomendaciones<input id="n-rec" type="number" min="1" value="5"></label>
+      <button id="b-rec">Recomendar libros</button>
+    </div>
+    <div class="estado" id="e-rec"></div>
+    <ol class="resultado" id="r-rec"></ol>
+  </section>
+</main>
+
+<script>
+const $ = s => document.querySelector(s);
+
+async function api(url, cuerpo) {
+  const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(cuerpo || {}) });
+  const d = await r.json();
+  if (!r.ok) throw new Error(d.error || "Error inesperado");
+  return d;
+}
+
+// Ejecuta una acción mostrando "cargando" y los errores en el mismo lugar
+async function accion(boton, estado, textoCarga, fn) {
+  const b = $(boton), e = $(estado);
+  b.disabled = true; e.className = "estado";
+  e.innerHTML = `<span class="spinner"></span>${textoCarga}`;
+  try { e.textContent = await fn() || ""; }
+  catch (err) { e.className = "estado error"; e.textContent = err.message; }
+  finally { b.disabled = false; }
+}
+
+function esc(t) { const d = document.createElement("div"); d.textContent = t; return d.innerHTML; }
+
+async function cargarLibros() {
+  const libros = await (await fetch("/api/libros")).json();
+  const opciones = libros.length
+    ? libros.map(l => `<option value="${esc(l.id)}">${esc(l.titulo)}</option>`).join("")
+    : `<option value="">Descarga libros primero</option>`;
+  $("#l-pal").innerHTML = $("#l-rec").innerHTML = opciones;
+}
+
+$("#b-desc").onclick = () => accion("#b-desc", "#e-desc", "Descargando libros…", async () => {
+  const d = await api("/api/descargar", { n: $("#n-desc").value });
+  await cargarLibros();
+  $("#r-pal").innerHTML = $("#r-rec").innerHTML = "";
+  let t = `Se descargaron ${d.descargados} libros. Ahora calcula la matriz de similitudes.`;
+  if (d.omitidos.length) t += ` Se omitieron ${d.omitidos.length} sin versión txt.`;
+  return t;
+});
+
+$("#b-calc").onclick = () => accion("#b-calc", "#e-calc", "Calculando con PySpark…", async () => {
+  const d = await api("/api/calcular");
+  return `Listo: pesos y matriz guardados para ${d.libros} libros.`;
+});
+
+$("#b-pal").onclick = () => accion("#b-pal", "#e-pal", "Buscando palabras…", async () => {
+  const d = await api("/api/describir", { libro: $("#l-pal").value, n: $("#n-pal").value });
+  const max = Math.max(...d.palabras.map(p => p.peso), 1);
+  $("#r-pal").innerHTML = d.palabras.map(p =>
+    `<li><strong>${esc(p.palabra)}</strong><div class="barra"><i style="width:${p.peso / max * 100}%"></i></div><span class="num">${p.peso}</span></li>`).join("");
+});
+
+$("#b-rec").onclick = () => accion("#b-rec", "#e-rec", "Buscando libros parecidos…", async () => {
+  const d = await api("/api/recomendar", { libro: $("#l-rec").value, n: $("#n-rec").value });
+  $("#r-rec").innerHTML = d.libros.map(l =>
+    `<li class="libro"><span>${esc(l.titulo)}</span><span class="num">similitud ${l.similitud}</span></li>`).join("");
+});
+
+cargarLibros();
+</script>
+</body>
+</html>
