@@ -119,11 +119,10 @@
   @keyframes g { to { transform:rotate(360deg); } }
 
   .progreso { margin-top:14px; }
-  .progreso-etiqueta { font-size:.9rem; color:var(--suave); margin-bottom:8px; display:flex; align-items:center; gap:8px; }
-  .barra-progreso { height:10px; background:#eee5d8; border-radius:6px; overflow:hidden; border:1px solid var(--linea); }
-  .relleno { height:100%; background:linear-gradient(90deg,var(--acento),#c09a6b); width:0%; }
-  .relleno.animado { width:100%; animation:progreso 1.2s ease-in-out infinite; }
-  @keyframes progreso { 0% { transform:translateX(-120%); } 100% { transform:translateX(120%); } }
+  .progreso-etiqueta { font-size:.9rem; color:var(--suave); margin-bottom:8px; display:flex; align-items:center; gap:8px; justify-content:space-between; }
+  .progreso-pct { font-weight:700; color:var(--acento); font-variant-numeric:tabular-nums; }
+  .barra-progreso { height:12px; background:#eee5d8; border-radius:8px; overflow:hidden; border:1px solid var(--linea); }
+  .relleno { height:100%; background:linear-gradient(90deg,var(--acento),#c09a6b); width:0%; transition:width .3s ease; }
   @media (prefers-reduced-motion: reduce) { .spinner { animation:none; } }
   footer {
     text-align:center; margin:50px 0 20px; color:var(--suave); font-size:.88rem;
@@ -155,8 +154,11 @@
     <p class="desc">Calcula los pesos de cada palabra (TF‑IDF) y la matriz de similitud coseno entre libros con PySpark. Puede tardar un par de minutos.</p>
     <button id="b-calc">Calcular matriz de similitudes</button>
     <div class="progreso" id="progreso-calc" style="display:none;">
-      <div class="progreso-etiqueta"><span class="spinner"></span>Calculando con PySpark…</div>
-      <div class="barra-progreso"><div class="relleno animado"></div></div>
+      <div class="progreso-etiqueta">
+        <span>Calculando con PySpark…</span>
+        <span class="progreso-pct" id="pct-calc">0%</span>
+      </div>
+      <div class="barra-progreso"><div class="relleno" id="relleno-calc"></div></div>
     </div>
     <div class="estado" id="e-calc"></div>
   </section>
@@ -230,15 +232,31 @@ $("#b-desc").onclick = () => accion("#b-desc", "#e-desc", "Descargando libros…
 
 $("#b-calc").onclick = async () => {
   const b = $("#b-calc"), e = $("#e-calc"), p = $("#progreso-calc");
+  const barra = $("#relleno-calc"), txt = $("#pct-calc");
   b.disabled = true; e.className = "estado";
   p.style.display = "block";
-  e.innerHTML = `<span class="spinner"></span>Calculando con PySpark…`;
+  barra.style.width = "0%";
+  txt.textContent = "0%";
+
+  // La barra avanza suavemente mientras PySpark trabaja en segundo plano
+  let avance = 0;
+  const timer = setInterval(() => {
+    avance += 3;
+    if (avance > 90) avance = 90;
+    barra.style.width = avance + "%";
+    txt.textContent = avance + "%";
+  }, 180);
+
   try {
     const d = await api("/api/calcular");
+    clearInterval(timer);
+    barra.style.width = "100%";
+    txt.textContent = "100%";
     p.style.display = "none";
     e.textContent = `Listo: pesos y matriz guardados para ${d.libros} libros.`;
     e.classList.add("exito");
   } catch (err) {
+    clearInterval(timer);
     p.style.display = "none";
     e.className = "estado error";
     e.textContent = err.message;
