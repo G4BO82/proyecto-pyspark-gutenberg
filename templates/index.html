@@ -117,6 +117,13 @@
     vertical-align:-2px; animation:g .9s linear infinite;
   }
   @keyframes g { to { transform:rotate(360deg); } }
+
+  .progreso { margin-top:14px; }
+  .progreso-etiqueta { font-size:.9rem; color:var(--suave); margin-bottom:8px; display:flex; align-items:center; gap:8px; }
+  .barra-progreso { height:10px; background:#eee5d8; border-radius:6px; overflow:hidden; border:1px solid var(--linea); }
+  .relleno { height:100%; background:linear-gradient(90deg,var(--acento),#c09a6b); width:0%; }
+  .relleno.animado { width:100%; animation:progreso 1.2s ease-in-out infinite; }
+  @keyframes progreso { 0% { transform:translateX(-120%); } 100% { transform:translateX(120%); } }
   @media (prefers-reduced-motion: reduce) { .spinner { animation:none; } }
   footer {
     text-align:center; margin:50px 0 20px; color:var(--suave); font-size:.88rem;
@@ -147,6 +154,10 @@
     <h2><span class="numerador">2</span>Calcular similitudes</h2>
     <p class="desc">Calcula los pesos de cada palabra (TF‑IDF) y la matriz de similitud coseno entre libros con PySpark. Puede tardar un par de minutos.</p>
     <button id="b-calc">Calcular matriz de similitudes</button>
+    <div class="progreso" id="progreso-calc" style="display:none;">
+      <div class="progreso-etiqueta"><span class="spinner"></span>Calculando con PySpark…</div>
+      <div class="barra-progreso"><div class="relleno animado"></div></div>
+    </div>
     <div class="estado" id="e-calc"></div>
   </section>
 
@@ -217,10 +228,24 @@ $("#b-desc").onclick = () => accion("#b-desc", "#e-desc", "Descargando libros…
   return t;
 });
 
-$("#b-calc").onclick = () => accion("#b-calc", "#e-calc", "Calculando con PySpark…", async () => {
-  const d = await api("/api/calcular");
-  return `Listo: pesos y matriz guardados para ${d.libros} libros.`;
-});
+$("#b-calc").onclick = async () => {
+  const b = $("#b-calc"), e = $("#e-calc"), p = $("#progreso-calc");
+  b.disabled = true; e.className = "estado";
+  p.style.display = "block";
+  e.innerHTML = `<span class="spinner"></span>Calculando con PySpark…`;
+  try {
+    const d = await api("/api/calcular");
+    p.style.display = "none";
+    e.textContent = `Listo: pesos y matriz guardados para ${d.libros} libros.`;
+    e.classList.add("exito");
+  } catch (err) {
+    p.style.display = "none";
+    e.className = "estado error";
+    e.textContent = err.message;
+  } finally {
+    b.disabled = false;
+  }
+};
 
 $("#b-pal").onclick = () => accion("#b-pal", "#e-pal", "Buscando palabras…", async () => {
   const d = await api("/api/describir", { libro: $("#l-pal").value, n: $("#n-pal").value });
