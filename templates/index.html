@@ -272,7 +272,7 @@ $("#b-rec").onclick = async () => {
   try {
     const d = await api("/api/recomendar", { libro, n });
     const max = Math.max(...d.libros.map(l => l.similitud), 1);
-    const colores = ["#3B82F6", "#06B6D4", "#F59E0B", "#EC4899"];
+    const colores = ["#4A90E2", "#50C878", "#F5A623", "#BD10E0"];
     const items = d.libros.map((l, i) => {
       const inicial = l.titulo.charAt(0).toUpperCase();
       const color = colores[i % colores.length];
@@ -305,8 +305,8 @@ $("#b-rec").onclick = async () => {
 const estiloSpinner = document.createElement("style");
 estiloSpinner.textContent = `
   .spinner {
-    display:inline-block; width:14px; height:14px; border:2.5px solid #CBD5E1;
-    border-top-color:#3B82F6; border-radius:50%; margin-right:8px;
+    display:inline-block; width:14px; height:14px; border:2.5px solid #C9D3DE;
+    border-top-color:#4A90E2; border-radius:50%; margin-right:8px;
     vertical-align:-2px; animation:g .9s linear infinite;
   }
   @keyframes g { to { transform:rotate(360deg); } }
