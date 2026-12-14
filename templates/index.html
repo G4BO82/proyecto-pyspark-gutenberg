@@ -319,7 +319,7 @@ $("#b-pal").onclick = () => accion("#b-pal", "#e-pal", "Buscando palabras…", a
 $("#b-rec").onclick = () => accion("#b-rec", "#e-rec", "Buscando libros parecidos…", async () => {
   const d = await api("/api/recomendar", { libro: $("#l-rec").value, n: $("#n-rec").value });
   $("#r-rec").innerHTML = d.libros.map(l =>
-    `<li class="libro"><span>${esc(l.titulo)}</span><span class="num">similitud ${l.similitud}</span></li>`).join("");
+    `<li class="libro"><span>${esc(l.titulo)}</span><span class="num">similitud ${(l.similitud * 100).toFixed(1)}%</span></li>`).join("");
 });
 
 cargarLibros();
