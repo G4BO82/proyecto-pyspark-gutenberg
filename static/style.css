@@ -1,0 +1,415 @@
+/* Biblioteca Gutenberg — Diseño moderno, una columna central */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+
+:root {
+  --fondo: #F4F5F9;
+  --texto: #111827;
+  --texto-sec: #4B5563;
+  --etiqueta: #374151;
+  --boton: #4338CA;
+  --boton-hover: #3730A3;
+  --input-fondo: #F9FAFB;
+  --input-borde: #D9DCE3;
+  --tarjeta: #ffffff;
+  --sombra: 0 1px 2px rgba(17,24,39,.06), 0 8px 24px rgba(17,24,39,.05);
+  --listo-fondo: #E6F5EC;
+  --listo-texto: #14653A;
+  --chip-1: #A9B3FF;
+  --chip-2: #C7CEFF;
+  --chip-3: #DDE1FF;
+  --chip-4: #EEF0FF;
+  --chip-texto: #1E1B6B;
+  --portada-1: #4338CA;
+  --portada-2: #0F766E;
+  --portada-3: #B45309;
+  --portada-4: #9D174D;
+  --barra-pista: #E5E7EB;
+  --barra-relleno: #4338CA;
+}
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  background: var(--fondo);
+  color: var(--texto);
+  font-family: "Inter", system-ui, -apple-system, sans-serif;
+  font-size: 15px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+.contenedor {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 44px 40px;
+}
+
+/* ---------- Encabezado ---------- */
+.encabezado {
+  text-align: center;
+  margin-bottom: 40px;
+}
+
+.encabezado h1 {
+  font-family: "Inter", system-ui, -apple-system, sans-serif;
+  font-size: 36px;
+  font-weight: 700;
+  color: var(--texto);
+  margin: 0 0 12px;
+  letter-spacing: -0.025em;
+}
+
+.encabezado .sub {
+  max-width: 600px;
+  margin: 0 auto;
+  color: var(--texto-sec);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+/* ---------- Grid de tarjetas ---------- */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 20px;
+}
+
+/* ---------- Tarjetas ---------- */
+.card {
+  background: var(--tarjeta);
+  border-radius: 20px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  box-shadow: var(--sombra);
+  border: none;
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.card .numero {
+  font-weight: 700;
+  color: var(--texto-sec);
+  margin-right: 6px;
+}
+
+.card h2 {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--texto);
+  margin: 0;
+  letter-spacing: -0.01em;
+}
+
+.listo {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--listo-texto);
+  background: var(--listo-fondo);
+  padding: 5px 11px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.desc {
+  margin: 0;
+  color: var(--texto-sec);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+/* ---------- Formularios ---------- */
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--etiqueta);
+  margin-bottom: 6px;
+  display: block;
+}
+
+input, select {
+  font-family: inherit;
+  font-size: 15px;
+  color: var(--texto);
+  padding: 0 14px;
+  border: 1.5px solid var(--input-borde);
+  border-radius: 12px;
+  background: var(--input-fondo);
+  min-height: 46px;
+  width: 100%;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+input:focus, select:focus {
+  outline: 3px solid #a5b4fc;
+  outline-offset: 2px;
+  border-color: var(--boton);
+}
+
+input[type=number] {
+  width: 100px;
+  max-width: 100%;
+}
+
+select {
+  min-width: 0;
+  cursor: pointer;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%234B5563'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 16px;
+  padding-right: 36px;
+}
+
+.form-fila {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+
+.form-fila > label {
+  flex: 1 1 140px;
+  margin-bottom: 0;
+}
+
+.form-fila > input[type=number] {
+  flex: 0 0 auto;
+  width: 100px;
+}
+
+.form-fila > select {
+  flex: 1 1 auto;
+  min-width: 160px;
+}
+
+button {
+  font-family: inherit;
+  font-weight: 600;
+  font-size: 15px;
+  color: #fff;
+  background: var(--boton);
+  border: 0;
+  border-radius: 12px;
+  min-height: 46px;
+  padding: 0 22px;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.1s;
+}
+
+button:hover:not(:disabled) {
+  background: var(--boton-hover);
+}
+
+button:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* ---------- Barra de progreso ---------- */
+.progreso {
+  margin-top: 10px;
+  display: none;
+  gap: 8px;
+  flex-direction: column;
+}
+
+.progreso-etiqueta {
+  font-size: 13px;
+  color: var(--texto-sec);
+  display: flex;
+  justify-content: space-between;
+}
+
+.progreso-pct {
+  font-weight: 700;
+  color: var(--boton);
+}
+
+.barra-progreso {
+  height: 10px;
+  background: #E5E7EB;
+  border-radius: 6px;
+  overflow: hidden;
+  border: 1px solid var(--input-borde);
+}
+
+.relleno {
+  height: 100%;
+  background: var(--barra-relleno);
+  width: 0%;
+  transition: width 0.3s ease;
+}
+
+/* ---------- Avisos ---------- */
+.estado {
+  margin-top: 12px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  font-size: 14px;
+  display: none;
+}
+
+.estado.exito {
+  background: var(--listo-fondo);
+  border: 1px solid #A3D9B0;
+  color: var(--listo-texto);
+}
+
+.estado.error {
+  background: #FBE9E7;
+  border: 1px solid #E5A9A0;
+  color: #8A2A1E;
+}
+
+/* ---------- Resultados paso 3: chips ---------- */
+.resultados {
+  margin-top: 16px;
+  border-top: 1px solid #E5E7EB;
+  padding-top: 12px;
+  display: none;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--chip-texto);
+  white-space: nowrap;
+}
+
+.chip.nivel-1 { background: var(--chip-1); font-size: 17px; }
+.chip.nivel-2 { background: var(--chip-2); font-size: 17px; }
+.chip.nivel-3 { background: var(--chip-3); font-size: 15px; }
+.chip.nivel-4 { background: var(--chip-4); font-size: 15px; }
+
+.chip .peso {
+  font-size: 13px;
+  font-weight: 600;
+  opacity: 0.9;
+}
+
+.nota {
+  margin: 10px 0 0;
+  font-size: 13px;
+  color: var(--texto-sec);
+}
+
+/* ---------- Resultados paso 4: lista de recomendaciones ---------- */
+.lista-rec {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.rec-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0;
+}
+
+.rec-portada {
+  width: 40px;
+  height: 56px;
+  border-radius: 6px;
+  color: #fff;
+  font-size: 18px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: "Inter", system-ui, -apple-system, sans-serif;
+  flex-shrink: 0;
+}
+
+.rec-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.rec-titulo {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--texto);
+  margin: 0 0 2px;
+}
+
+.rec-autor {
+  font-size: 14px;
+  color: var(--texto-sec);
+  margin: 0;
+}
+
+.rec-similitud {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--boton);
+  white-space: nowrap;
+}
+
+.rec-barra {
+  width: 100%;
+  height: 6px;
+  background: var(--barra-pista);
+  border-radius: 4px;
+  overflow: hidden;
+  margin-top: 8px;
+}
+
+.relleno-rec {
+  height: 100%;
+  background: var(--barra-relleno);
+  width: 0%;
+  transition: width 0.3s ease;
+}
+
+/* ---------- Móvil ---------- */
+@media (max-width: 640px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+  .contenedor {
+    padding: 24px 16px;
+  }
+  .encabezado h1 { font-size: 28px; }
+}
+
+/* ---------- Focus visible ---------- */
+:focus-visible {
+  outline: 3px solid #a5b4fc;
+  outline-offset: 2px;
+}
