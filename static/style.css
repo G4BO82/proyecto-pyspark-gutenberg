@@ -1,0 +1,430 @@
+/* Biblioteca Gutenberg — Diseño moderno v2 */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+:root {
+  --fondo: #F8FAFC;
+  --texto: #0F172A;
+  --texto-sec: #64748B;
+  --etiqueta: #475569;
+  --boton: #3B82F6;
+  --boton-hover: #2563EB;
+  --input-fondo: #ffffff;
+  --input-borde: #CBD5E1;
+  --tarjeta: #ffffff;
+  --sombra: 0 1px 3px rgba(0,0,0,0.08), 0 4px 12px rgba(0,0,0,0.05);
+  --listo-fondo: #DCFCE7;
+  --listo-texto: #15803D;
+  --chip-1: #E0E7FF;
+  --chip-2: #F3F4FF;
+  --chip-3: #FAFAFF;
+  --chip-4: #F8FAFC;
+  --chip-texto: #3730A3;
+  --portada-1: #3B82F6;
+  --portada-2: #06B6D4;
+  --portada-3: #F59E0B;
+  --portada-4: #EC4899;
+  --barra-pista: #E2E8F0;
+  --barra-relleno: #3B82F6;
+  --exito-fondo: #DCFCE7;
+  --exito-borde: #86EFAC;
+  --exito-texto: #15803D;
+  --error-fondo: #FEE2E2;
+  --error-borde: #FCA5A5;
+  --error-texto: #B91C1C;
+}
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  background: var(--fondo);
+  color: var(--texto);
+  font-family: "Inter", system-ui, -apple-system, sans-serif;
+  font-size: 15px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+.contenedor {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 48px 24px;
+}
+
+/* ---------- Encabezado ---------- */
+.encabezado {
+  text-align: center;
+  margin-bottom: 48px;
+}
+
+.encabezado h1 {
+  font-family: "Inter", system-ui, -apple-system, sans-serif;
+  font-size: 40px;
+  font-weight: 700;
+  color: var(--texto);
+  margin: 0 0 14px;
+  letter-spacing: -0.02em;
+}
+
+.encabezado .sub {
+  max-width: 600px;
+  margin: 0 auto;
+  color: var(--texto-sec);
+  font-size: 16px;
+  line-height: 1.55;
+}
+
+/* ---------- Grid de tarjetas ---------- */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 24px;
+}
+
+/* ---------- Tarjetas ---------- */
+.card {
+  background: var(--tarjeta);
+  border-radius: 24px;
+  padding: 32px 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  box-shadow: var(--sombra);
+  border: none;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.card .numero {
+  font-weight: 700;
+  color: var(--texto-sec);
+  font-size: 16px;
+}
+
+.card h2 {
+  font-size: 19px;
+  font-weight: 700;
+  color: var(--texto);
+  margin: 0;
+  letter-spacing: -0.01em;
+}
+
+.listo {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--listo-texto);
+  background: var(--listo-fondo);
+  padding: 4px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.desc {
+  margin: 0;
+  color: var(--texto-sec);
+  font-size: 14.5px;
+  line-height: 1.55;
+}
+
+/* ---------- Formularios ---------- */
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--etiqueta);
+  margin-bottom: 6px;
+  display: block;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+}
+
+input, select {
+  font-family: inherit;
+  font-size: 15px;
+  color: var(--texto);
+  padding: 12px 16px;
+  border: 1.5px solid var(--input-borde);
+  border-radius: 14px;
+  background: var(--input-fondo);
+  min-height: 52px;
+  width: 100%;
+  transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+}
+
+input:focus, select:focus {
+  outline: none;
+  border-color: var(--boton);
+  box-shadow: 0 0 0 4px rgba(59,130,246,0.12);
+  background: #fff;
+}
+
+input[type=number] {
+  width: 110px;
+  max-width: 100%;
+}
+
+select {
+  min-width: 0;
+  cursor: pointer;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2364748B'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  background-size: 16px;
+  padding-right: 40px;
+}
+
+.form-fila {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  align-items: center;
+}
+
+.form-fila > label {
+  flex: 1 1 150px;
+  margin-bottom: 0;
+}
+
+.form-fila > input[type=number] {
+  flex: 0 0 auto;
+  width: 110px;
+}
+
+.form-fila > select {
+  flex: 1 1 auto;
+  min-width: 170px;
+}
+
+button {
+  font-family: inherit;
+  font-weight: 600;
+  font-size: 15px;
+  color: #fff;
+  background: var(--boton);
+  border: 0;
+  border-radius: 14px;
+  min-height: 52px;
+  padding: 0 24px;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.08s;
+}
+
+button:hover:not(:disabled) {
+  background: var(--boton-hover);
+}
+
+button:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* ---------- Barra de progreso ---------- */
+.progreso {
+  margin-top: 10px;
+  display: none;
+  gap: 8px;
+  flex-direction: column;
+}
+
+.progreso-etiqueta {
+  font-size: 12.5px;
+  color: var(--texto-sec);
+  display: flex;
+  justify-content: space-between;
+}
+
+.progreso-pct {
+  font-weight: 700;
+  color: var(--boton);
+}
+
+.barra-progreso {
+  height: 8px;
+  background: var(--barra-pista);
+  border-radius: 8px;
+  overflow: hidden;
+  border: none;
+}
+
+.relleno {
+  height: 100%;
+  background: var(--barra-relleno);
+  width: 0%;
+  transition: width 0.3s ease;
+}
+
+/* ---------- Avisos ---------- */
+.estado {
+  margin-top: 14px;
+  padding: 12px 16px;
+  border-radius: 14px;
+  font-size: 14px;
+  display: none;
+}
+
+.estado.exito {
+  background: var(--exito-fondo);
+  border: 1px solid var(--exito-borde);
+  color: var(--exito-texto);
+}
+
+.estado.error {
+  background: var(--error-fondo);
+  border: 1px solid var(--error-borde);
+  color: var(--error-texto);
+}
+
+/* ---------- Resultados paso 3: chips ---------- */
+.resultados {
+  margin-top: 18px;
+  border-top: 1px solid var(--barra-pista);
+  padding-top: 14px;
+  display: none;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--chip-texto);
+  white-space: nowrap;
+}
+
+.chip.nivel-1 { background: var(--chip-1); font-size: 16px; }
+.chip.nivel-2 { background: var(--chip-2); font-size: 15px; }
+.chip.nivel-3 { background: var(--chip-3); font-size: 14px; }
+.chip.nivel-4 { background: var(--chip-4); font-size: 14px; }
+
+.chip .peso {
+  font-size: 12px;
+  font-weight: 600;
+  opacity: 0.85;
+}
+
+.nota {
+  margin: 12px 0 0;
+  font-size: 12px;
+  color: var(--texto-sec);
+}
+
+/* ---------- Resultados paso 4: lista de recomendaciones ---------- */
+.lista-rec {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.rec-item {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 0;
+}
+
+.rec-portada {
+  width: 44px;
+  height: 60px;
+  border-radius: 8px;
+  color: #fff;
+  font-size: 19px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: "Inter", system-ui, -apple-system, sans-serif;
+  flex-shrink: 0;
+}
+
+.rec-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.rec-titulo {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--texto);
+  margin: 0 0 2px;
+}
+
+.rec-autor {
+  font-size: 13px;
+  color: var(--texto-sec);
+  margin: 0;
+}
+
+.rec-similitud {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--boton);
+  white-space: nowrap;
+}
+
+.rec-barra {
+  width: 100%;
+  height: 7px;
+  background: var(--barra-pista);
+  border-radius: 6px;
+  overflow: hidden;
+  margin-top: 10px;
+}
+
+.relleno-rec {
+  height: 100%;
+  background: var(--barra-relleno);
+  width: 0%;
+  transition: width 0.3s ease;
+}
+
+/* ---------- Móvil ---------- */
+@media (max-width: 640px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+  .contenedor {
+    padding: 32px 16px;
+  }
+  .encabezado h1 { font-size: 30px; }
+}
+
+/* ---------- Focus visible ---------- */
+:focus-visible {
+  outline: 3px solid rgba(59,130,246,0.4);
+  outline-offset: 2px;
+}
