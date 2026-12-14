@@ -1,0 +1,378 @@
+/* Biblioteca Gutenberg — Paleta cálida, libro antiguo */
+:root {
+  --fondo: #F4F0E6;
+  --tarjeta-fondo: #ffffff;
+  --tarjeta-borde: #E3D9C6;
+  --texto: #2B1D14;
+  --texto-secundario: #5F4A3A;
+  --boton: #7A3E1D;
+  --boton-hover: #5d2e15;
+  --input-borde: #CDBFA6;
+  --barra-pista: #EFE7D6;
+  --barra-relleno: #A5612F;
+  --exito-fondo: #E2F0E6;
+  --exito-borde: #A9D1B7;
+  --exito-texto: #1F5A3A;
+  --error-fondo: #FBE9E7;
+  --error-borde: #E5A9A0;
+  --error-texto: #8A2A1E;
+  --radio: 14px;
+  --radio-input: 10px;
+  --sombra: 0 4px 12px rgba(43, 29, 20, 0.06);
+}
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  background: var(--fondo);
+  color: var(--texto);
+  font-family: "Inter", system-ui, -apple-system, sans-serif;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+main {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 40px 20px 80px;
+}
+
+/* ---------- Encabezado ---------- */
+header {
+  text-align: center;
+  margin-bottom: 48px;
+}
+
+header h1 {
+  font-family: "Lora", Georgia, serif;
+  font-size: 40px;
+  font-weight: 700;
+  color: var(--texto);
+  margin: 0 0 12px;
+  letter-spacing: -0.5px;
+}
+
+header p {
+  max-width: 600px;
+  margin: 0 auto;
+  color: var(--texto-secundario);
+  font-size: 15px;
+}
+
+/* ---------- Grid de tarjetas ---------- */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+  gap: 20px;
+}
+
+/* ---------- Tarjetas ---------- */
+.card {
+  background: var(--tarjeta-fondo);
+  border: 1px solid var(--tarjeta-borde);
+  border-radius: var(--radio);
+  padding: 22px 24px;
+  box-shadow: var(--sombra);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  position: relative;
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.numero {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--boton);
+  color: #fff;
+  font-weight: 700;
+  font-size: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.card h2 {
+  font-family: "Lora", Georgia, serif;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--texto);
+  margin: 0;
+  flex: 1;
+}
+
+.desc {
+  margin: 0;
+  color: var(--texto-secundario);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* ---------- Formularios ---------- */
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--texto-secundario);
+  margin-bottom: 4px;
+}
+
+input, select {
+  font-family: inherit;
+  font-size: 15px;
+  color: var(--texto);
+  padding: 12px 14px;
+  border: 1.5px solid var(--input-borde);
+  border-radius: var(--radio-input);
+  background: #fff;
+  min-height: 44px;
+  width: 100%;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+input:focus, select:focus {
+  outline: 3px solid #c9a878;
+  outline-offset: 2px;
+  border-color: #a5612f;
+}
+
+button {
+  font-family: inherit;
+  font-weight: 600;
+  font-size: 15px;
+  color: #fff;
+  background: var(--boton);
+  border: 0;
+  border-radius: var(--radio-input);
+  min-height: 44px;
+  padding: 0 24px;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.1s;
+}
+
+button:hover:not(:disabled) {
+  background: var(--boton-hover);
+}
+
+button:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  background: #a5612f;
+}
+
+button.processing {
+  background: var(--texto-secundario);
+}
+
+/* ---------- Avisos ---------- */
+.aviso {
+  padding: 12px 16px;
+  border-radius: var(--radio-input);
+  font-size: 14px;
+  margin-top: 8px;
+  display: none;
+  align-items: center;
+  gap: 10px;
+}
+
+.aviso.exito {
+  background: var(--exito-fondo);
+  border: 1px solid var(--exito-borde);
+  color: var(--exito-texto);
+}
+
+.aviso.error {
+  background: var(--error-fondo);
+  border: 1px solid var(--error-borde);
+  color: var(--error-texto);
+}
+
+.icono-check::before {
+  content: "✔";
+  font-weight: 700;
+}
+
+/* ---------- Barra de progreso ---------- */
+.progreso {
+  margin-top: 10px;
+  display: none;
+  gap: 8px;
+  flex-direction: column;
+}
+
+.progreso-texto {
+  font-size: 13px;
+  color: var(--texto-secundario);
+  display: flex;
+  justify-content: space-between;
+}
+
+.pista-barra {
+  height: 10px;
+  background: var(--barra-pista);
+  border-radius: 6px;
+  overflow: hidden;
+  border: 1px solid var(--input-borde);
+}
+
+.relleno {
+  height: 100%;
+  background: var(--barra-relleno);
+  width: 0%;
+  transition: width 0.3s ease;
+}
+
+/* ---------- Resultados ---------- */
+.resultados {
+  margin-top: 16px;
+  border-top: 1px solid var(--tarjeta-borde);
+  padding-top: 12px;
+  display: none;
+}
+
+/* Tarjeta 3: lista numerada de palabras */
+.lista-palabras {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.lista-palabras li {
+  display: grid;
+  grid-template-columns: 30px 1fr auto;
+  gap: 12px;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--tarjeta-borde);
+  font-size: 14px;
+}
+
+.lista-palabras li:last-child { border-bottom: none; }
+
+.posicion {
+  font-weight: 700;
+  color: var(--texto-secundario);
+  text-align: center;
+}
+
+.palabra {
+  font-weight: 600;
+  color: var(--texto);
+}
+
+.barra-palabra {
+  height: 10px;
+  background: var(--barra-pista);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.relleno-palabra {
+  height: 100%;
+  background: var(--barra-relleno);
+  width: 0%;
+}
+
+.valor {
+  font-variant-numeric: tabular-nums;
+  color: var(--texto-secundario);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+/* Tarjeta 4: mini tarjetas de recomendación */
+.lista-recomendaciones {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.rec-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--tarjeta-borde);
+  border-radius: var(--radio-input);
+  background: #faf8f2;
+}
+
+.circulo-pos {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--boton);
+  color: #fff;
+  font-weight: 700;
+  font-size: 13px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.rec-nombre {
+  flex: 1;
+  font-size: 14px;
+  color: var(--texto);
+}
+
+.rec-similitud {
+  font-variant-numeric: tabular-nums;
+  color: var(--texto-secundario);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.rec-barra {
+  height: 6px;
+  background: var(--barra-pista);
+  border-radius: 4px;
+  overflow: hidden;
+  margin-top: 6px;
+  width: 100%;
+}
+
+.relleno-rec {
+  height: 100%;
+  background: var(--barra-relleno);
+  width: 0%;
+}
+
+/* ---------- Móvil ---------- */
+@media (max-width: 640px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+
+  header h1 { font-size: 32px; }
+}
+
+/* ---------- Focus visible ---------- */
+:focus-visible {
+  outline: 3px solid #c9a878;
+  outline-offset: 2px;
+}

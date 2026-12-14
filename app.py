@@ -35,12 +35,12 @@ def index():
     return render_template("index.html")
 
 
-@app.get("/api/libros")
+@app.get("/libros")
 def libros():
     return jsonify(procesamiento.leer_catalogo())
 
 
-@app.post("/api/descargar")
+@app.post("/descargar")
 def api_descargar():
     def hacer():
         catalogo, omitidos = descargar.descargar_libros(entero("n", 1, 100))
@@ -48,17 +48,17 @@ def api_descargar():
     return responder(hacer)
 
 
-@app.post("/api/calcular")
+@app.post("/calcular")
 def api_calcular():
     return responder(procesamiento.calcular_similitudes)
 
 
-@app.post("/api/describir")
+@app.post("/describir")
 def api_describir():
     return responder(lambda: {"palabras": procesamiento.palabras_representativas(libro_valido(), entero("n"))})
 
 
-@app.post("/api/recomendar")
+@app.post("/recomendar")
 def api_recomendar():
     return responder(lambda: {"libros": procesamiento.recomendar(libro_valido(), entero("n"))})
 
