@@ -30,6 +30,14 @@ def responder(fn):
         return jsonify(error=str(e)), 400
 
 
+@app.after_request
+def agregar_headers_no_cache(respuesta):
+    respuesta.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
+    respuesta.headers["Pragma"] = "no-cache"
+    respuesta.headers["Expires"] = "0"
+    return respuesta
+
+
 @app.get("/")
 def index():
     return render_template("index.html")
