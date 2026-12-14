@@ -146,6 +146,13 @@
       <label>Cantidad (1 a 100)<input id="n-desc" type="number" min="1" max="100" value="10"></label>
       <button id="b-desc">Descargar libros</button>
     </div>
+    <div class="progreso" id="progreso-desc" style="display:none;">
+      <div class="progreso-etiqueta">
+        <span>Descargando libros…</span>
+        <span class="progreso-pct" id="pct-desc">0%</span>
+      </div>
+      <div class="barra-progreso"><div class="relleno" id="relleno-desc"></div></div>
+    </div>
     <div class="estado" id="e-desc"></div>
   </section>
 
@@ -221,14 +228,43 @@ async function cargarLibros() {
   $("#l-pal").innerHTML = $("#l-rec").innerHTML = opciones;
 }
 
-$("#b-desc").onclick = () => accion("#b-desc", "#e-desc", "Descargando libros…", async () => {
-  const d = await api("/api/descargar", { n: $("#n-desc").value });
-  await cargarLibros();
-  $("#r-pal").innerHTML = $("#r-rec").innerHTML = "";
-  let t = `Se descargaron ${d.descargados} libros. Ahora calcula la matriz de similitudes.`;
-  if (d.omitidos && d.omitidos.length) t += ` Se omitieron ${d.omitidos.length} sin versión txt.`;
-  return t;
-});
+$("#b-desc").onclick = async () => {
+  const b = $("#b-desc"), e = $("#e-desc"), p = $("#progreso-desc");
+  const barra = $("#relleno-desc"), txt = $("#pct-desc");
+  b.disabled = true; e.className = "estado";
+  p.style.display = "block";
+  barra.style.width = "0%";
+  txt.textContent = "0%";
+
+  let avance = 0;
+  const timer = setInterval(() => {
+    avance += 3;
+    if (avance > 90) avance = 90;
+    barra.style.width = avance + "%";
+    txt.textContent = avance + "%";
+  }, 150);
+
+  try {
+    const d = await api("/api/descargar", { n: $("#n-desc").value });
+    clearInterval(timer);
+    barra.style.width = "100%";
+    txt.textContent = "100%";
+    p.style.display = "none";
+    await cargarLibros();
+    $("#r-pal").innerHTML = $("#r-rec").innerHTML = "";
+    let t = `Se descargaron ${d.descargados} libros. Ahora calcula la matriz de similitudes.`;
+    if (d.omitidos && d.omitidos.length) t += ` Se omitieron ${d.omitidos.length} sin versión txt.`;
+    e.textContent = t;
+    e.classList.add("exito");
+  } catch (err) {
+    clearInterval(timer);
+    p.style.display = "none";
+    e.className = "estado error";
+    e.textContent = err.message;
+  } finally {
+    b.disabled = false;
+  }
+};
 
 $("#b-calc").onclick = async () => {
   const b = $("#b-calc"), e = $("#e-calc"), p = $("#progreso-calc");
