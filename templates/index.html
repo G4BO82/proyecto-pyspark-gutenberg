@@ -3,202 +3,117 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Biblioteca Gutenberg – PySpark</title>
-<style>
-  :root {
-    --papel:#f4f1e8;
-    --papel-claro:#faf7ef;
-    --tarjeta:#ffffff;
-    --tinta:#2b3a42;
-    --suave:#5c6b72;
-    --linea:#d9d2c4;
-    --acento:#7a3e1f;
-    --acento-claro:#e8d9c7;
-    --acento-hover:#5d2e15;
-    --exito:#2e7d5b;
-    --error:#a13232;
-    --sombra:0 4px 12px rgba(0,0,0,0.06);
-  }
-  * { box-sizing: border-box; }
-  html { scroll-behavior: smooth; }
-  body {
-    margin:0;
-    background:var(--papel);
-    color:var(--tinta);
-    font:17px/1.7 "Segoe UI", system-ui, -apple-system, sans-serif;
-  }
-  main { max-width:860px; margin:0 auto; padding:40px 20px 80px; }
-  header { text-align:center; margin-bottom:48px; }
-  h1 {
-    font:700 2.4rem/1.1 "Georgia", "Iowan Old Style", Palatino, serif;
-    color:#1f3a4d;
-    margin:0 0 10px;
-    letter-spacing:-0.5px;
-  }
-  .sub {
-    color:var(--suave);
-    margin: 0 auto;
-    max-width: 800px;
-    text-align: center;
-    font-size:1.05rem;
-  }
-  .fila-acento {
-    width:60px; height:4px; background:var(--acento);
-    margin:12px auto 0; border-radius:2px;
-  }
-  section {
-    background:var(--tarjeta);
-    border:1px solid var(--linea);
-    border-radius:12px;
-    padding:26px 28px;
-    margin-bottom:24px;
-    box-shadow:var(--sombra);
-    position:relative; overflow:hidden;
-  }
-  section::before {
-    content:"";
-    position:absolute; top:0; left:0; width:6px; height:100%;
-    background:linear-gradient(to bottom,var(--acento),#c09a6b);
-  }
-  h2 {
-    font:700 1.3rem/1.2 "Georgia", "Iowan Old Style", Palatino, serif;
-    color:#1f3a4d;
-    margin:0 0 6px; display:flex; align-items:center; gap:10px;
-  }
-  .numerador {
-    font-weight:bold; color:#fff; background:var(--acento);
-    width:24px; height:24px; border-radius:50%;
-    display:inline-flex; align-items:center; justify-content:center;
-    font-size:0.85rem;
-  }
-  .desc {
-    color:var(--suave); margin:0 0 20px; font-size:0.95rem;
-  }
-  .fila { display:flex; flex-wrap:wrap; gap:14px; align-items:flex-end; }
-  label {
-    display:flex; flex-direction:column; gap:6px; font-size:0.88rem; color:var(--suave);
-  }
-  input, select {
-    font:inherit; color:var(--tinta); padding:10px 12px; border:1px solid var(--linea);
-    border-radius:8px; background:#fff; min-width:0;
-  }
-  input[type=number] { width:110px; }
-  select { min-width:240px; max-width:100%; cursor:pointer; }
-  button {
-    font:inherit; font-weight:700; padding:11px 22px; border:0; border-radius:8px;
-    background:var(--acento); color:#fff; cursor:pointer;
-    box-shadow:0 2px 6px rgba(122,62,31,0.18);
-    transition:transform .1s,background .2s,box-shadow .2s;
-  }
-  button:hover:not(:disabled) { background:var(--acento-hover); box-shadow:0 4px 10px rgba(122,62,31,0.25); }
-  button:active:not(:disabled) { transform:translateY(1px); }
-  button:disabled { opacity:.55; cursor:wait; box-shadow:none; }
-  :focus-visible { outline:3px solid #c09a6b; outline-offset:2px; }
-  .estado {
-    margin-top:16px; font-size:.93rem; min-height:1.4em; padding:10px 14px;
-    border-radius:8px; background:#f6f2e9; border:1px solid var(--linea);
-    color:var(--tinta);
-  }
-  .estado.error { background:#fbecbc; border-color:#d9a8a8; color:var(--error); }
-  .estado.exito { background:#e4f0ea; border-color:#a8d9bd; color:var(--exito); }
-  ol.resultado { list-style:none; margin:16px 0 0; padding:0; }
-  ol.resultado li {
-    display:grid; grid-template-columns:minmax(150px,220px) 1fr auto;
-    gap:14px; align-items:center; padding:10px 0; border-top:1px solid var(--linea);
-  }
-  ol.resultado li:first-child { border-top:none; padding-top:0; }
-  ol.resultado li.libro { grid-template-columns:1fr auto; }
-  .palabra { font-weight:700; color:#1f3a4d; }
-  .barra { height:10px; background:var(--acento-claro); border-radius:6px; overflow:hidden; border:1px solid var(--linea); }
-  .barra i { display:block; height:100%; background:linear-gradient(90deg,var(--acento),#c09a6b); }
-  .num { color:var(--suave); font-variant-numeric:tabular-nums; font-size:.92rem; }
-  .spinner {
-    display:inline-block; width:14px; height:14px; border:2.5px solid var(--linea);
-    border-top-color:var(--acento); border-radius:50%; margin-right:8px;
-    vertical-align:-2px; animation:g .9s linear infinite;
-  }
-  @keyframes g { to { transform:rotate(360deg); } }
-
-  .progreso { margin-top:14px; }
-  .progreso-etiqueta { font-size:.9rem; color:var(--suave); margin-bottom:8px; display:flex; align-items:center; gap:8px; justify-content:space-between; }
-  .progreso-pct { font-weight:700; color:var(--acento); font-variant-numeric:tabular-nums; }
-  .barra-progreso { height:12px; background:#eee5d8; border-radius:8px; overflow:hidden; border:1px solid var(--linea); }
-  .relleno { height:100%; background:linear-gradient(90deg,var(--acento),#c09a6b); width:0%; transition:width .3s ease; }
-  @media (prefers-reduced-motion: reduce) { .spinner { animation:none; } }
-  footer {
-    text-align:center; margin:50px 0 20px; color:var(--suave); font-size:.88rem;
-  }
-  footer a { color:var(--acento); text-decoration:none; }
-  footer a:hover { text-decoration:underline; }
-</style>
+<title>Biblioteca Gutenberg</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
-<main>
-  <header>
-    <h1>Biblioteca Gutenberg</h1>
-    <div class="fila-acento"></div>
-    <p class="sub">Descarga libros del Proyecto Gutenberg, analiza sus palabras con PySpark y descubre recomendaciones basadas en similitud de contenido.</p>
-  </header>
+  <div class="contenedor">
+    <header class="encabezado">
+      <h1>Biblioteca Gutenberg</h1>
+      <p class="sub">Descarga libros del Proyecto Gutenberg, analiza sus palabras con PySpark y descubre recomendaciones basadas en similitud de contenido.</p>
+    </header>
 
-  <section>
-    <h2><span class="numerador">1</span>Descargar libros</h2>
-    <p class="desc">Descarga los libros más populares del Proyecto Gutenberg en formato .txt. Una nueva descarga reemplaza la anterior.</p>
-    <div class="fila">
-      <label>Cantidad (1 a 100)<input id="n-desc" type="number" min="1" max="100" value="10"></label>
-      <button id="b-desc">Descargar libros</button>
-    </div>
-    <div class="progreso" id="progreso-desc" style="display:none;">
-      <div class="progreso-etiqueta">
-        <span>Descargando libros…</span>
-        <span class="progreso-pct" id="pct-desc">0%</span>
-      </div>
-      <div class="barra-progreso"><div class="relleno" id="relleno-desc"></div></div>
-    </div>
-    <div class="estado" id="e-desc"></div>
-  </section>
+    <div class="grid">
+      <!-- Tarjeta 1: Descargar libros -->
+      <article class="card">
+        <div class="card-header">
+          <span class="numero">01</span>
+          <h2 class="card-titulo">Descargar libros</h2>
+          <span class="listo" id="listo-desc" style="display:none;">Listo</span>
+        </div>
+        <p class="desc">Descarga los libros más populares del Proyecto Gutenberg en formato .txt.</p>
+        <form id="form-desc">
+          <div class="form-fila">
+            <label for="n-desc">Cantidad de libros (1 a 100)</label>
+            <input id="n-desc" type="number" min="1" max="100" value="10">
+            <button id="b-desc">Descargar libros</button>
+          </div>
+        </form>
+        <div class="progreso" id="progreso-desc" style="display:none;">
+          <div class="progreso-etiqueta">
+            <span>Descargando libros…</span>
+            <span class="progreso-pct" id="pct-desc">0%</span>
+          </div>
+          <div class="barra-progreso"><div class="relleno" id="relleno-desc"></div></div>
+        </div>
+        <div class="estado" id="e-desc"></div>
+      </article>
 
-  <section>
-    <h2><span class="numerador">2</span>Calcular similitudes</h2>
-    <p class="desc">Calcula los pesos de cada palabra (TF‑IDF) y la matriz de similitud coseno entre libros con PySpark. Puede tardar un par de minutos.</p>
-    <button id="b-calc">Calcular matriz de similitudes</button>
-    <div class="progreso" id="progreso-calc" style="display:none;">
-      <div class="progreso-etiqueta">
-        <span>Calculando con PySpark…</span>
-        <span class="progreso-pct" id="pct-calc">0%</span>
-      </div>
-      <div class="barra-progreso"><div class="relleno" id="relleno-calc"></div></div>
-    </div>
-    <div class="estado" id="e-calc"></div>
-  </section>
+      <!-- Tarjeta 2: Calcular similitudes -->
+      <article class="card">
+        <div class="card-header">
+          <span class="numero">02</span>
+          <h2 class="card-titulo">Calcular similitudes</h2>
+          <span class="listo" id="listo-calc" style="display:none;">Listo</span>
+        </div>
+        <p class="desc">Calcula los pesos de cada palabra (TF‑IDF) y la matriz de similitud coseno entre libros con PySpark.</p>
+        <form id="form-calc">
+          <button id="b-calc">Calcular matriz de similitudes</button>
+        </form>
+        <div class="progreso" id="progreso-calc" style="display:none;">
+          <div class="progreso-etiqueta">
+            <span>Procesando…</span>
+            <span class="progreso-pct" id="pct-calc">0%</span>
+          </div>
+          <div class="barra-progreso"><div class="relleno" id="relleno-calc"></div></div>
+        </div>
+        <div class="estado" id="e-calc"></div>
+      </article>
 
-  <section>
-    <h2><span class="numerador">3</span>Describir un libro</h2>
-    <p class="desc">Muestra las palabras más representativas del libro elegido, leídas de los pesos guardados en disco.</p>
-    <div class="fila">
-      <label>Libro<select id="l-pal"></select></label>
-      <label>Palabras<input id="n-pal" type="number" min="1" value="10"></label>
-      <button id="b-pal">Mostrar palabras</button>
-    </div>
-    <div class="estado" id="e-pal"></div>
-    <ol class="resultado" id="r-pal"></ol>
-  </section>
+      <!-- Tarjeta 3: Describir un libro -->
+      <article class="card">
+        <div class="card-header">
+          <span class="numero">03</span>
+          <h2 class="card-titulo">Describir un libro</h2>
+        </div>
+        <p class="desc">Muestra las palabras más representativas del libro elegido.</p>
+        <form id="form-pal">
+          <div class="form-fila">
+            <label for="l-pal">Libro</label>
+            <select id="l-pal"></select>
+          </div>
+          <div class="form-fila">
+            <label for="n-pal">Número de palabras</label>
+            <input id="n-pal" type="number" min="1" value="10">
+          </div>
+          <button id="b-pal">Mostrar palabras</button>
+        </form>
+        <div class="estado" id="e-pal"></div>
+        <div class="resultados" id="r-pal">
+          <div class="chips" id="lista-palabras"></div>
+          <p class="nota">Más oscuro = más peso TF-IDF</p>
+        </div>
+      </article>
 
-  <section>
-    <h2><span class="numerador">4</span>Recomendar libros</h2>
-    <p class="desc">Elige un libro que te guste y te sugerimos los más parecidos usando la matriz de similitud.</p>
-    <div class="fila">
-      <label>Me gusta<select id="l-rec"></select></label>
-      <label>Recomendaciones<input id="n-rec" type="number" min="1" value="5"></label>
-      <button id="b-rec">Recomendar libros</button>
+      <!-- Tarjeta 4: Recomendar libros -->
+      <article class="card">
+        <div class="card-header">
+          <span class="numero">04</span>
+          <h2 class="card-titulo">Recomendar libros</h2>
+        </div>
+        <p class="desc">Elige un libro que te guste y te sugerimos los más parecidos.</p>
+        <form id="form-rec">
+          <div class="form-fila">
+            <label for="l-rec">Me gusta</label>
+            <select id="l-rec"></select>
+          </div>
+          <div class="form-fila">
+            <label for="n-rec">Cuántos recomendar</label>
+            <input id="n-rec" type="number" min="1" value="5">
+          </div>
+          <button id="b-rec">Recomendar libros</button>
+        </form>
+        <div class="estado" id="e-rec"></div>
+        <div class="resultados" id="r-rec">
+          <ul class="lista-rec" id="lista-rec"></ul>
+        </div>
+      </article>
     </div>
-    <div class="estado" id="e-rec"></div>
-    <ol class="resultado" id="r-rec"></ol>
-  </section>
 
-  <footer>
-    Proyecto PySpark · Biblioteca Gutenberg · <a href="https://github.com/G4BO82/proyecto-pyspark-gutenberg" target="_blank" rel="noopener">Ver en GitHub</a>
-  </footer>
-</main>
+    <footer>
+      Proyecto PySpark · Biblioteca Gutenberg
+    </footer>
+  </div>
 
 <script>
 const $ = s => document.querySelector(s);
@@ -208,15 +123,6 @@ async function api(url, cuerpo) {
   const d = await r.json();
   if (!r.ok) throw new Error(d.error || "Error inesperado");
   return d;
-}
-
-async function accion(boton, estado, textoCarga, fn) {
-  const b = $(boton), e = $(estado);
-  b.disabled = true; e.className = "estado";
-  e.innerHTML = `<span class="spinner"></span>${textoCarga}`;
-  try { e.textContent = await fn() || ""; e.classList.add("exito"); }
-  catch (err) { e.className = "estado error"; e.textContent = err.message; }
-  finally { b.disabled = false; }
 }
 
 function esc(t) { const d = document.createElement("div"); d.textContent = t; return d.innerHTML; }
@@ -229,11 +135,17 @@ async function cargarLibros() {
   $("#l-pal").innerHTML = $("#l-rec").innerHTML = opciones;
 }
 
+function mostrarListo(id) {
+  const el = $(id);
+  if (el) el.style.display = "inline-block";
+}
+
+// ---------- Paso 1: Descargar ----------
 $("#b-desc").onclick = async () => {
   const b = $("#b-desc"), e = $("#e-desc"), p = $("#progreso-desc");
   const barra = $("#relleno-desc"), txt = $("#pct-desc");
   b.disabled = true; e.className = "estado";
-  p.style.display = "block";
+  p.style.display = "flex";
   barra.style.width = "0%";
   txt.textContent = "0%";
 
@@ -257,6 +169,7 @@ $("#b-desc").onclick = async () => {
     if (d.omitidos && d.omitidos.length) t += ` Se omitieron ${d.omitidos.length} sin versión txt.`;
     e.textContent = t;
     e.classList.add("exito");
+    mostrarListo("#listo-desc");
   } catch (err) {
     clearInterval(timer);
     p.style.display = "none";
@@ -267,15 +180,15 @@ $("#b-desc").onclick = async () => {
   }
 };
 
+// ---------- Paso 2: Calcular ----------
 $("#b-calc").onclick = async () => {
   const b = $("#b-calc"), e = $("#e-calc"), p = $("#progreso-calc");
   const barra = $("#relleno-calc"), txt = $("#pct-calc");
   b.disabled = true; e.className = "estado";
-  p.style.display = "block";
+  p.style.display = "flex";
   barra.style.width = "0%";
   txt.textContent = "0%";
 
-  // La barra avanza suavemente mientras PySpark trabaja en segundo plano
   let avance = 0;
   const timer = setInterval(() => {
     avance += 3;
@@ -292,6 +205,7 @@ $("#b-calc").onclick = async () => {
     p.style.display = "none";
     e.textContent = `Listo: pesos y matriz guardados para ${d.libros} libros.`;
     e.classList.add("exito");
+    mostrarListo("#listo-calc");
   } catch (err) {
     clearInterval(timer);
     p.style.display = "none";
@@ -302,18 +216,102 @@ $("#b-calc").onclick = async () => {
   }
 };
 
-$("#b-pal").onclick = () => accion("#b-pal", "#e-pal", "Buscando palabras…", async () => {
-  const d = await api("/api/describir", { libro: $("#l-pal").value, n: $("#n-pal").value });
-  const max = Math.max(...d.palabras.map(p => p.peso), 1);
-  $("#r-pal").innerHTML = d.palabras.map(p =>
-    `<li><span class="palabra">${esc(p.palabra)}</span><div class="barra"><i style="width:${p.peso / max * 100}%"></i></div><span class="num">${p.peso}</span></li>`).join("");
-});
+// ---------- Paso 3: Describir ----------
+$("#b-pal").onclick = async () => {
+  const libro = $("#l-pal").value;
+  const n = parseInt($("#n-pal").value, 10);
+  if (!libro) {
+    const e = $("#e-pal"); e.className = "estado error"; e.textContent = "Elige un libro de la lista."; return;
+  }
+  if (!Number.isInteger(n) || n < 1) {
+    const e = $("#e-pal"); e.className = "estado error"; e.textContent = "Escribe un número entero positivo."; return;
+  }
 
-$("#b-rec").onclick = () => accion("#b-rec", "#e-rec", "Buscando libros parecidos…", async () => {
-  const d = await api("/api/recomendar", { libro: $("#l-rec").value, n: $("#n-rec").value });
-  $("#r-rec").innerHTML = d.libros.map(l =>
-    `<li class="libro"><span>${esc(l.titulo)}</span><span class="num">similitud ${l.similitud}</span></li>`).join("");
-});
+  const b = $("#b-pal"), e = $("#e-pal");
+  b.disabled = true; e.className = "estado";
+  e.innerHTML = `<span class="spinner"></span>Buscando palabras…`;
+
+  try {
+    const d = await api("/api/describir", { libro, n });
+    const max = Math.max(...d.palabras.map(p => p.peso), 1);
+    const chips = d.palabras.map((p, i) => {
+      let nivel = 4;
+      if (i < 2) nivel = 1;
+      else if (i < 4) nivel = 2;
+      else if (i < 6) nivel = 3;
+      return `<span class="chip nivel-${nivel}">${esc(p.palabra)}<span class="peso">${p.peso}</span></span>`;
+    }).join("");
+    const cont = $("#lista-palabras");
+    cont.innerHTML = chips;
+    $("#r-pal").style.display = "block";
+    e.textContent = `Se mostraron ${d.palabras.length} palabras.`;
+    e.classList.add("exito");
+  } catch (err) {
+    e.className = "estado error";
+    e.textContent = err.message;
+  } finally {
+    b.disabled = false;
+  }
+};
+
+// ---------- Paso 4: Recomendar ----------
+$("#b-rec").onclick = async () => {
+  const libro = $("#l-rec").value;
+  const n = parseInt($("#n-rec").value, 10);
+  if (!libro) {
+    const e = $("#e-rec"); e.className = "estado error"; e.textContent = "Elige un libro de la lista."; return;
+  }
+  if (!Number.isInteger(n) || n < 1) {
+    const e = $("#e-rec"); e.className = "estado error"; e.textContent = "Escribe un número entero positivo."; return;
+  }
+
+  const b = $("#b-rec"), e = $("#e-rec");
+  b.disabled = true; e.className = "estado";
+  e.innerHTML = `<span class="spinner"></span>Buscando libros parecidos…`;
+
+  try {
+    const d = await api("/api/recomendar", { libro, n });
+    const max = Math.max(...d.libros.map(l => l.similitud), 1);
+    const colores = ["#00d4ff", "#8b5cf6", "#f59e0b", "#ec4899"];
+    const items = d.libros.map((l, i) => {
+      const inicial = l.titulo.charAt(0).toUpperCase();
+      const color = colores[i % colores.length];
+      const ancho = (l.similitud / max) * 100;
+      return `
+        <li class="rec-item">
+          <div class="rec-portada" style="background:${color}">${inicial}</div>
+          <div class="rec-info">
+            <p class="rec-titulo">${esc(l.titulo)}</p>
+          </div>
+          <span class="rec-similitud">${(l.similitud * 100).toFixed(1)}%</span>
+          <div class="rec-barra"><div class="relleno-rec" style="width:${ancho}%"></div></div>
+        </li>
+      `;
+    }).join("");
+    const cont = $("#lista-rec");
+    cont.innerHTML = items;
+    $("#r-rec").style.display = "block";
+    e.textContent = `Se mostraron ${d.libros.length} recomendaciones.`;
+    e.classList.add("exito");
+  } catch (err) {
+    e.className = "estado error";
+    e.textContent = err.message;
+  } finally {
+    b.disabled = false;
+  }
+};
+
+// ---------- Spinner ----------
+const estiloSpinner = document.createElement("style");
+estiloSpinner.textContent = `
+  .spinner {
+    display:inline-block; width:14px; height:14px; border:2.5px solid rgba(255,255,255,0.3);
+    border-top-color:#00d4ff; border-radius:50%; margin-right:8px;
+    vertical-align:-2px; animation:g .9s linear infinite;
+  }
+  @keyframes g { to { transform:rotate(360deg); } }
+`;
+document.head.appendChild(estiloSpinner);
 
 cargarLibros();
 </script>
