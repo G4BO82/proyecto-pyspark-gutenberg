@@ -3,6 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <title>Biblioteca Gutenberg – PySpark</title>
 <style>
   :root {
@@ -200,7 +203,11 @@
 </main>
 
 <script>
-const $ = s => document.querySelector(s);
+const $ = s => {
+  const el = document.querySelector(s);
+  if (!el) throw new Error(`Elemento no encontrado en el DOM: ${s}`);
+  return el;
+};
 
 async function api(url, cuerpo) {
   const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(cuerpo || {}) });
