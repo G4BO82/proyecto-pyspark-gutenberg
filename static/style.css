@@ -403,8 +403,8 @@ button:disabled {
 .rec-item {
   display: flex;
   align-items: center;
-  gap: 18px;
-  padding: 16px 20px;
+  gap: 24px;
+  padding: 18px 22px;
   background: rgba(255,255,255,0.03);
   border: 1px solid rgba(255,255,255,0.06);
   border-radius: 18px;
@@ -442,6 +442,9 @@ button:disabled {
   font-weight: 700;
   color: var(--texto);
   margin: 0 0 2px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .rec-autor {
@@ -455,6 +458,8 @@ button:disabled {
   font-weight: 700;
   color: var(--boton);
   white-space: nowrap;
+  flex-shrink: 0;
+  margin-left: 24px;
   text-shadow: 0 0 10px rgba(0, 212, 255, 0.35);
 }
 
