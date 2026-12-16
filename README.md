@@ -1,4 +1,4 @@
-# Proyecto PySpark – Libros de Gutenberg
+# Proyecto PySpark – Libros de Gutenberg Grupo 5-3
 
 ## Requisitos
 - Python 3.9+
